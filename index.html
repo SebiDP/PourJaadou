@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ma Valentine 💗</title>
+  <style>
+    :root{
+      --pink-50:#fff5f8;
+      --pink-100:#ffe3ee;
+      --pink-200:#ffc2da;
+      --pink-300:#ff9cc3;
+      --pink-500:#ff5da2;
+      --pink-700:#d61f6e;
+      --ink:#2a2a2a;
+      --shadow:0 20px 60px rgba(0,0,0,.12);
+      --radius:26px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 500px at 15% 10%, var(--pink-100), transparent 60%),
+        radial-gradient(900px 700px at 90% 25%, var(--pink-50), transparent 55%),
+        linear-gradient(180deg,#fff,var(--pink-50));
+      display:grid;
+      place-items:center;
+      padding:24px;
+      overflow:hidden;
+    }
+    .petals{position:fixed;inset:0;pointer-events:none;opacity:.65}
+    .petal{position:absolute;animation:drift linear infinite;filter:drop-shadow(0 10px 18px rgba(255,93,162,.12))}
+    @keyframes drift{
+      from{transform:translate3d(var(--x0),110vh,0) rotate(0deg)}
+      to{transform:translate3d(var(--x1),-20vh,0) rotate(360deg)}
+    }
+    .card{
+      width:min(720px,96vw);
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(255,93,162,.18);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:clamp(20px,4vw,40px);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+    .badge{
+      display:inline-flex;gap:10px;align-items:center;
+      padding:10px 14px;border-radius:999px;
+      background:rgba(255,93,162,.10);
+      border:1px solid rgba(255,93,162,.18);
+      width:fit-content;margin:0 auto 10px;
+    }
+    .badge .dot{
+      width:10px;height:10px;border-radius:999px;background:var(--pink-500);
+      box-shadow:0 0 0 4px rgba(255,93,162,.15);
+      display:inline-block;
+    }
+    h1{
+      margin:10px 0 8px;
+      font-size:clamp(28px,5vw,54px);
+      color:var(--pink-700);
+      letter-spacing:-.02em;
+      line-height:1.05;
+    }
+    p{margin:0 0 22px;opacity:.86;font-size:clamp(14px,2.2vw,18px)}
+    .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    button{
+      border:0;border-radius:16px;padding:14px 18px;
+      font-size:16px;font-weight:800;cursor:pointer;
+      transition:transform .16s ease, box-shadow .18s ease;
+      user-select:none;-webkit-tap-highlight-color:transparent;
+    }
+    .yes{
+      background:linear-gradient(180deg,#ff83b9,var(--pink-500));
+      color:white;
+      box-shadow:0 14px 30px rgba(255,93,162,.25);
+    }
+    .yes:hover{transform:translateY(-2px)}
+    .yes:active{transform:translateY(0) scale(.98)}
+    .no{
+      background:rgba(255,255,255,.85);
+      color:var(--pink-700);
+      border:1px solid rgba(214,31,110,.22);
+      box-shadow:0 10px 24px rgba(0,0,0,.10);
+      position:relative;
+    }
+    .hint{margin-top:14px;font-size:13px;opacity:.72}
+    .kpi{
+      margin-top:18px;display:inline-flex;gap:8px;align-items:center;
+      padding:8px 12px;border-radius:999px;
+      background:rgba(255,93,162,.08);
+      border:1px solid rgba(255,93,162,.16);
+      font-size:12px;opacity:.82;
+    }
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(255,93,162,.22);
+      box-shadow:0 16px 40px rgba(0,0,0,.14);
+      border-radius:16px;padding:12px 14px;
+      max-width:min(680px,92vw);
+      display:flex;gap:10px;align-items:flex-start;
+      opacity:0;pointer-events:none;
+      transition:opacity .22s ease, transform .22s ease;
+      z-index:10;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+    .toast .emoji{font-size:18px;line-height:1.1}
+    .toast .text{font-size:14px;opacity:.92}
+    @media (max-width:520px){
+      button{width:100%}
+      .actions{flex-direction:column;align-items:stretch}
+    }
+  </style>
+</head>
+<body>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <main class="card" role="group" aria-label="Invitation romantique">
+    <div class="badge"><span class="dot"></span><span>Une question rose & champêtre…</span></div>
+
+    <h1>Tu veux être ma Valentine ? 💗</h1>
+    <p>Promis : fleurs roses, douceur, et un « oui » qui fait sourire 🌸</p>
+
+    <div class="actions" aria-label="Réponse">
+      <button class="yes" id="yesBtn" type="button">Oui 🥰</button>
+      <button class="no" id="noBtn" type="button" aria-label="Non (bouton fuyant)">Non 😵</button>
+    </div>
+
+    <div class="hint">Le bouton « Non » est… très timide 😇</div>
+    <div class="kpi">🌸 Tentatives sur « Non » : <strong id="tries">0</strong></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="emoji" id="toastEmoji">💌</div>
+    <div class="text" id="toastText">…</div>
+  </div>
+
+  <script>
+    const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+    const rand = (min,max)=>Math.random()*(max-min)+min;
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const triesEl = document.getElementById('tries');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    const toastEmoji = document.getElementById('toastEmoji');
+
+    let tries = 0;
+    let yesScale = 1;
+    let toastTimer = null;
+
+    // ✅ 5 messages seulement
+    const messages = [
+      { e:'🌸', t:"Oups… le « Non » s’est caché derrière un bouquet." },
+      { e:'😵', t:"Le « Non » fuit… mais le « Oui » reste là, tranquille." },
+      { e:'🎀', t:"Ça devient sérieux : le « Oui » grandit à vue d’œil." },
+      { e:'🌷', t:"Le « Non » est trop timide aujourd’hui. Vraiment." },
+      { e:'💗', t:"Spoiler : le destin préfère le bouton « Oui » 😌" }
+    ];
+    let msgIndex = 0;
+
+    function showToast(emoji, text){
+      toastEmoji.textContent = emoji;
+      toastText.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toast.classList.remove('show'), 1400);
+    }
+
+    function bumpYes(){
+      yesScale = clamp(yesScale + 0.05, 1, 2.25);
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+
+    // No button: evasive (within card bounds)
+    let evasiveEnabled = false;
+
+    function enableEvasiveIfNeeded(){
+      if (evasiveEnabled) return;
+      evasiveEnabled = true;
+
+      const card = document.querySelector('.card');
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      noBtn.style.position = 'absolute';
+      noBtn.style.left = `${btnRect.left - cardRect.left}px`;
+      noBtn.style.top  = `${btnRect.top  - cardRect.top }px`;
+    }
+
+    function moveNoButton(){
+      const card = document.querySelector('.card');
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 16;
+      const maxX = cardRect.width - btnRect.width - padding;
+      const maxY = cardRect.height - btnRect.height - padding;
+
+      const currentLeft = noBtn.offsetLeft;
+      const currentTop  = noBtn.offsetTop;
+
+      let newLeft = currentLeft + (Math.random()<0.5?-1:1)*rand(80,170);
+      let newTop  = currentTop  + (Math.random()<0.5?-1:1)*rand(30,110);
+
+      newLeft = clamp(newLeft, padding, maxX);
+      newTop  = clamp(newTop, padding, maxY);
+
+      noBtn.style.left = `${newLeft}px`;
+      noBtn.style.top  = `${newTop}px`;
+    }
+
+    function recordTry(){
+      tries++;
+      triesEl.textContent = String(tries);
+      bumpYes();
+      const m = messages[msgIndex % messages.length];
+      msgIndex++;
+      showToast(m.e, m.t);
+    }
+
+    // Proximity flee
+    const card = document.querySelector('.card');
+    let lastTrigger = 0;
+
+    card.addEventListener('pointermove', (e)=>{
+      const now = Date.now();
+      if (now - lastTrigger < 180) return;
+
+      const btn = noBtn.getBoundingClientRect();
+      const cx = btn.left + btn.width/2;
+      const cy = btn.top + btn.height/2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+      if (dist < 130){
+        lastTrigger = now;
+        enableEvasiveIfNeeded();
+        moveNoButton();
+        recordTry();
+      }
+    });
+
+    // Touch attempt
+    noBtn.addEventListener('touchstart', (e)=>{
+      e.preventDefault();
+      enableEvasiveIfNeeded();
+      moveNoButton();
+      recordTry();
+    }, {passive:false});
+
+    // If clicked somehow
+    noBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      enableEvasiveIfNeeded();
+      moveNoButton();
+      recordTry();
+    });
+
+    // ✅ On Yes: go to second page
+    yesBtn.addEventListener('click', ()=>{
+      window.location.href = "yes.html";
+    });
+
+    // Floating flowers (lightweight)
+    const petals = document.getElementById('petals');
+    function flowerSVG(id){
+      return `
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="g${id}" cx="35%" cy="35%">
+              <stop offset="0%" stop-color="#fff5f8"/>
+              <stop offset="60%" stop-color="#ff9cc3"/>
+              <stop offset="100%" stop-color="#ff5da2"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="7" fill="#ffd3e6"/>
+          <g fill="url(#g${id})" opacity=".95">
+            <ellipse cx="32" cy="14" rx="10" ry="14"/>
+            <ellipse cx="32" cy="50" rx="10" ry="14"/>
+            <ellipse cx="14" cy="32" rx="14" ry="10"/>
+            <ellipse cx="50" cy="32" rx="14" ry="10"/>
+            <ellipse cx="19" cy="19" rx="12" ry="9" transform="rotate(-35 19 19)"/>
+            <ellipse cx="45" cy="19" rx="12" ry="9" transform="rotate(35 45 19)"/>
+            <ellipse cx="19" cy="45" rx="12" ry="9" transform="rotate(35 19 45)"/>
+            <ellipse cx="45" cy="45" rx="12" ry="9" transform="rotate(-35 45 45)"/>
+          </g>
+          <circle cx="32" cy="32" r="4" fill="#ff83b9"/>
+        </svg>`;
+    }
+
+    function spawnFlowers(count=20){
+      petals.innerHTML = '';
+      for (let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'petal';
+        const size = rand(26, 64);
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${rand(-5, 105)}vw`;
+        el.style.setProperty('--x0', `${rand(-10, 10)}vw`);
+        el.style.setProperty('--x1', `${rand(-15, 15)}vw`);
+        el.style.animationDuration = `${rand(10, 22)}s`;
+        el.style.animationDelay = `${rand(-22, 0)}s`;
+        el.style.opacity = `${rand(0.22, 0.62)}`;
+        el.innerHTML = flowerSVG('' + i);
+        petals.appendChild(el);
+      }
+    }
+
+    spawnFlowers(22);
+    window.addEventListener('resize', ()=>spawnFlowers(22));
+    document.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') yesBtn.click(); });
+  </script>
+</body>
+</html>
